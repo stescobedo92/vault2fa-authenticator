@@ -32,7 +32,7 @@ const env = {
   appSlug: "vault2fa",
   // S3 URL of the app logo - set this to the URL returned by generate_image when creating custom logo
   // Leave empty to use the default icon from assets/images/icon.png
-  logoUrl: "",
+  logoUrl: "./assets/images/icon.png",
   scheme: schemeFromBundleId,
   iosBundleId: bundleId,
   androidPackage: bundleId,
@@ -72,19 +72,21 @@ const config: ExpoConfig = {
     supportsTablet: true,
     bundleIdentifier: env.iosBundleId,
     "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Permite a Vault2FA escanear códigos QR otpauth:// para registrar tus cuentas 2FA.",
+        "NSFaceIDUsageDescription": "Permite desbloquear tu bóveda Vault2FA usando Face ID."
       }
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: "#E6F4FE",
+      backgroundColor: "#0078D4",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       backgroundImage: "./assets/images/android-icon-background.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
-    permissions: ["POST_NOTIFICATIONS"],
+    permissions: ["POST_NOTIFICATIONS", "CAMERA", "USE_BIOMETRIC", "USE_FINGERPRINT"],
     intentFilters: [
       {
         action: "VIEW",
@@ -107,6 +109,18 @@ const config: ExpoConfig = {
   plugins: [
     "expo-asset",
     "expo-router",
+    [
+      "expo-camera",
+      {
+        cameraPermission: "Permite a Vault2FA usar la cámara para escanear códigos QR de autenticación 2FA.",
+      },
+    ],
+    [
+      "expo-local-authentication",
+      {
+        faceIDPermission: "Permite a Vault2FA usar Face ID para proteger tu bóveda de códigos.",
+      },
+    ],
     [
       "expo-audio",
       {
