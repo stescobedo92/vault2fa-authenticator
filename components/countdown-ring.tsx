@@ -33,7 +33,7 @@ export function CountdownRing({
 
   return (
     <View style={[styles.container, { width: size, height: size }]}>
-      <Svg width={size} height={size} style={styles.svg}>
+      <Svg width={size} height={size} style={[styles.svg, styles.rotated]}>
         <Circle
           cx={size / 2}
           cy={size / 2}
@@ -52,8 +52,6 @@ export function CountdownRing({
           strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
           fill="none"
-          rotation={-90}
-          origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
       <Text
@@ -78,6 +76,9 @@ const styles = StyleSheet.create({
   },
   svg: {
     position: "absolute",
+  },
+  rotated: {
+    transform: [{ rotate: "-90deg" }],
   },
   label: {
     fontWeight: "700",
