@@ -44,8 +44,8 @@ export default function ValidatorScreen() {
 
   const [selectedSource, setSelectedSource] = useState<string>("sandbox");
   const [sandboxSecret, setSandboxSecret] = useState<string>(() => generateRandomSecret(20));
-  const [sandboxIssuer, setSandboxIssuer] = useState("Mi App Prueba");
-  const [sandboxAccount, setSandboxAccount] = useState("dev@miapp.com");
+  const [sandboxIssuer, setSandboxIssuer] = useState("My Test App");
+  const [sandboxAccount, setSandboxAccount] = useState("dev@myapp.com");
   const [windowTolerance, setWindowTolerance] = useState<number>(1);
   const [codeInput, setCodeInput] = useState("");
   const [outcome, setOutcome] = useState<ValidationOutcome | null>(null);
@@ -79,7 +79,7 @@ export default function ValidatorScreen() {
     const periodMs = activeAccount.period * 1000;
     return [-1, 0, 1].map((delta) => ({
       delta,
-      label: delta === -1 ? "Anterior (-1)" : delta === 0 ? "Actual (0)" : "Siguiente (+1)",
+      label: delta === -1 ? "Previous (-1)" : delta === 0 ? "Current (0)" : "Next (+1)",
       code: formatOtpCode(
         generateTOTP(activeAccount.secret, {
           algorithm: activeAccount.algorithm,
@@ -97,8 +97,8 @@ export default function ValidatorScreen() {
     setSelectedSource("sandbox");
     try {
       const serverSecret = await generateDemoMutation.mutateAsync({
-        issuer: sandboxIssuer || "Mi App Prueba",
-        accountName: sandboxAccount || "dev@miapp.com",
+        issuer: sandboxIssuer || "My Test App",
+        accountName: sandboxAccount || "dev@myapp.com",
         algorithm: "SHA1",
         digits: 6,
         period: 30,
@@ -111,8 +111,8 @@ export default function ValidatorScreen() {
 
   const handleEnrollSandboxToVault = async () => {
     const created = await addAccount({
-      issuer: sandboxIssuer.trim() || "Mi App Prueba",
-      accountName: sandboxAccount.trim() || "dev@miapp.com",
+      issuer: sandboxIssuer.trim() || "My Test App",
+      accountName: sandboxAccount.trim() || "dev@myapp.com",
       secret: sandboxSecret,
       type: "totp",
       algorithm: "SHA1",
@@ -122,7 +122,7 @@ export default function ValidatorScreen() {
       accentColor: "#0F766E",
     });
     setSelectedSource(created.id);
-    setEnrolledNotice("Cuenta vinculada a tu bóveda. Ahora valida su código abajo.");
+    setEnrolledNotice("Account linked to your vault. Validate its live code below.");
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }
@@ -178,8 +178,8 @@ export default function ValidatorScreen() {
               : null,
           currentStep: activeAccount.counter,
           message: local.valid
-            ? "Verificado localmente (modo sin conexión)."
-            : "Código HOTP inválido.",
+            ? "Verified locally (offline mode)."
+            : "Invalid HOTP code.",
           source: "local",
         });
       } else {
@@ -195,8 +195,8 @@ export default function ValidatorScreen() {
           matchedStep: local.matchedStep,
           currentStep: local.currentStep,
           message: local.valid
-            ? `Verificado localmente (Δ ${local.delta}).`
-            : "Código TOTP inválido o expirado.",
+            ? `Verified locally (Δ ${local.delta}).`
+            : "Invalid or expired TOTP code.",
           source: "local",
         });
       }
@@ -213,10 +213,10 @@ export default function ValidatorScreen() {
       >
         <View>
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-            Validador 2FA
+            2FA Validator
           </Text>
           <Text style={[styles.headerSub, { color: colors.muted }]}>
-            Simulador de verificación en servidor (RFC 6238)
+            Server-side verification simulator (RFC 6238)
           </Text>
         </View>
         {activeAccount.type === "totp" && (
@@ -239,7 +239,7 @@ export default function ValidatorScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            1. Selecciona una cuenta o secreto de prueba
+            1. Select an account or test secret
           </Text>
           <ScrollView
             horizontal
@@ -270,7 +270,7 @@ export default function ValidatorScreen() {
                   },
                 ]}
               >
-                Secreto de prueba nuevo
+                New Test Secret
               </Text>
             </Pressable>
             {accounts.map((acc) => {
@@ -313,7 +313,7 @@ export default function ValidatorScreen() {
                 <TextInput
                   value={sandboxIssuer}
                   onChangeText={setSandboxIssuer}
-                  placeholder="Emisor"
+                  placeholder="Issuer"
                   placeholderTextColor={colors.muted}
                   style={[
                     styles.miniInput,
@@ -327,7 +327,7 @@ export default function ValidatorScreen() {
                 <TextInput
                   value={sandboxAccount}
                   onChangeText={setSandboxAccount}
-                  placeholder="Cuenta"
+                  placeholder="Account"
                   placeholderTextColor={colors.muted}
                   autoCapitalize="none"
                   style={[
@@ -349,7 +349,7 @@ export default function ValidatorScreen() {
                 ]}
               >
                 <Text style={[styles.secretLabel, { color: colors.muted }]}>
-                  SECRETO BASE32 (TOCA PARA COPIAR)
+                  BASE32 SECRET (TAP TO COPY)
                 </Text>
                 <Text style={[styles.secretVal, { color: colors.foreground }]}>
                   {sandboxSecret}
@@ -370,7 +370,7 @@ export default function ValidatorScreen() {
                 >
                   <IconSymbol name="arrow.clockwise" size={16} color={colors.foreground} />
                   <Text style={[styles.secondaryBtnText, { color: colors.foreground }]}>
-                    Nuevo secreto
+                    New Secret
                   </Text>
                 </Pressable>
                 <Pressable
@@ -381,7 +381,7 @@ export default function ValidatorScreen() {
                   ]}
                 >
                   <IconSymbol name="plus" size={16} color="#FFFFFF" />
-                  <Text style={styles.primaryBtnText}>Añadir a mi bóveda</Text>
+                  <Text style={styles.primaryBtnText}>Add to Vault</Text>
                 </Pressable>
               </View>
             </View>
@@ -412,14 +412,14 @@ export default function ValidatorScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            2. Simular validación en tu backend
+            2. Simulate Backend Verification
           </Text>
           <Text style={[styles.sectionSub, { color: colors.muted }]}>
-            Comprueba un código contra{" "}
+            Verify a code against{" "}
             <Text style={{ fontWeight: "700", color: colors.foreground }}>
               {activeAccount.issuer}
             </Text>{" "}
-            usando el endpoint real del servidor (/api/trpc/totp.verify).
+            using the live server endpoint (/api/trpc/totp.verify).
           </Text>
 
           <View style={styles.inputRow}>
@@ -454,7 +454,7 @@ export default function ValidatorScreen() {
               ]}
             >
               <Text style={[styles.fillBtnText, { color: colors.primary }]}>
-                Usar actual
+                Use Current
               </Text>
             </Pressable>
           </View>
@@ -462,11 +462,11 @@ export default function ValidatorScreen() {
           {activeAccount.type === "totp" && (
             <>
               <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                Ventana de tolerancia temporal (desfase de reloj)
+                Time-step tolerance window (clock drift)
               </Text>
               <View style={styles.windowRow}>
                 {[
-                  { val: 0, label: "±0 (Estricto)" },
+                  { val: 0, label: "±0 (Strict)" },
                   { val: 1, label: "±1 (±30s Rec.)" },
                   { val: 2, label: "±2 (±60s)" },
                 ].map((opt) => {
@@ -516,7 +516,7 @@ export default function ValidatorScreen() {
           >
             <IconSymbol name="checkmark.shield.fill" size={18} color="#FFFFFF" />
             <Text style={styles.primaryBtnText}>
-              {verifyMutation.isPending ? "Validando en servidor..." : "Validar código 2FA"}
+              {verifyMutation.isPending ? "Verifying on server..." : "Verify 2FA Code"}
             </Text>
           </Pressable>
 
@@ -544,16 +544,16 @@ export default function ValidatorScreen() {
                     { color: outcome.valid ? colors.success : colors.error },
                   ]}
                 >
-                  {outcome.valid ? "Acceso concedido (2FA válido)" : "Acceso denegado"}
+                  {outcome.valid ? "Access Granted (Valid 2FA)" : "Access Denied"}
                 </Text>
               </View>
               <Text style={[styles.outcomeMsg, { color: colors.foreground }]}>
                 {outcome.message}
               </Text>
               <Text style={[styles.outcomeMeta, { color: colors.muted }]}>
-                Origen: {outcome.source === "server" ? "Backend API (tRPC)" : "Motor local"} ·
-                TimeStep actual: {outcome.currentStep}
-                {outcome.matchedStep !== null ? ` · Coincidencia: ${outcome.matchedStep}` : ""}
+                Source: {outcome.source === "server" ? "Backend API (tRPC)" : "Local engine"} ·
+                Current TimeStep: {outcome.currentStep}
+                {outcome.matchedStep !== null ? ` · Matched: ${outcome.matchedStep}` : ""}
               </Text>
             </View>
           )}
@@ -568,11 +568,11 @@ export default function ValidatorScreen() {
             ]}
           >
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-              3. Ventana de códigos aceptados en tiempo real
+              3. Real-Time Accepted Code Window
             </Text>
             <Text style={[styles.sectionSub, { color: colors.muted }]}>
-              Con tolerancia ±1, tu servidor acepta el paso anterior, el actual y el siguiente
-              para absorver pequeños desfases de reloj entre el teléfono y el servidor.
+              With ±1 tolerance, your server accepts the previous, current, and next steps
+              to absorb minor clock drift between mobile devices and your backend.
             </Text>
             <View style={styles.stepsGrid}>
               {windowSteps.map((s) => {
@@ -617,7 +617,7 @@ export default function ValidatorScreen() {
                         { color: accepted ? colors.success : colors.error },
                       ]}
                     >
-                      {accepted ? "Aceptado" : "Rechazado"}
+                      {accepted ? "Accepted" : "Rejected"}
                     </Text>
                   </Pressable>
                 );

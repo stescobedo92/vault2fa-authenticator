@@ -1,47 +1,14 @@
-# Requisitos del Producto — Vault2FA Authenticator
+# Product Requirements — Vault2FA Authenticator
 
-## Objetivo General
-Construir una aplicación móvil autenticadora 2FA inspirada en Microsoft Authenticator que genere códigos estándar compatibles con cualquier aplicación o servicio que soporte autenticación de dos factores (2FA), junto con herramientas interactivas y documentación clara para integrar la validación 2FA en las demás aplicaciones del usuario.
+## Overview
+Vault2FA Authenticator is a cross-platform mobile 2FA application inspired by Microsoft Authenticator that generates standards-compliant verification codes for any service supporting Two-Factor Authentication (2FA), paired with an interactive server validator and developer integration center. The default user interface language is **English**, with full **Dark**, **Light**, and **System** appearance support.
 
-## Funcionalidades Confirmadas
+## Core Features
 
-1. **Generación de códigos TOTP y HOTP en tiempo real**
-   - Cumplimiento estricto de **TOTP (RFC 6238)** y **HOTP (RFC 4226)**.
-   - Soporte para **6 u 8 dígitos**.
-   - Soporte para algoritmos **SHA-1**, **SHA-256** y **SHA-512**.
-   - Temporizador circular visual de 30 segundos (o período personalizado) con cambio de color en los últimos segundos; avance manual de contador para HOTP.
-
-2. **Lista principal de cuentas estilo Microsoft Authenticator**
-   - Barra de búsqueda instantánea por emisor o nombre de cuenta y filtros rápidos.
-   - Insignias visuales distintivas por servicio/emisor.
-   - Copia rápida del código al portapapeles con un toque, feedback háptico y aviso visual.
-   - Cuentas de ejemplo iniciales claramente etiquetadas para explorar la app de inmediato.
-
-3. **Alta de cuentas por QR y registro manual**
-   - Escáner de códigos QR estándar `otpauth://totp/...` y `otpauth://hotp/...` usando la cámara del dispositivo (con soporte alternativo de pegado de URI `otpauth://` en web o sin cámara).
-   - Formulario manual con clave secreta Base32, emisor, cuenta, tipo (TOTP/HOTP), dígitos (6/8), algoritmo (SHA-1/256/512), período o contador inicial y vista previa en vivo del código.
-
-4. **Vista detallada de cuenta**
-   - Código ampliado en fuente monoespaciada tabular con temporizador grande.
-   - Indicador del **próximo código** para TOTP.
-   - Edición de nombre de cuenta, emisor y fijado como favorita.
-   - Visualización de código QR estándar `otpauth://` para migración y copia de secreto/URI.
-   - Eliminación segura con confirmación explícita compatible con nativo y web.
-
-5. **Seguridad y privacidad de la bóveda**
-   - Bloqueo mediante **PIN** personalizable (4 o 6 dígitos) y soporte de **biometría** (Face ID / huella digital en dispositivos compatibles).
-   - **Modo de privacidad** para ocultar códigos (`••• •••`) hasta que el usuario los toque.
-   - Exportación e importación de cuentas mediante URIs `otpauth://` estándar.
-
-6. **Validador 2FA interactivo integrado**
-   - Generación de secretos de prueba Base32 con código QR `otpauth://` listo para escanear o añadir con un toque.
-   - Simulador de verificación del lado del servidor (usando el backend real de la app) con ventana de tolerancia configurable (`±0`, `±1`, `±2` pasos) y visualización de los pasos de tiempo (`-1`, `0`, `+1`).
-
-7. **Centro de integración para desarrolladores**
-   - Guía paso a paso del flujo completo de integración 2FA (registro con QR, verificación inicial, códigos de respaldo, login y protección anti-replay).
-   - Ejemplos de código listos para copiar en **Node.js (TypeScript)**, **Python**, **Go** y **PHP**.
-
-## Restricciones de Plataforma
-- Stack fijo Expo Router / React Native / TypeScript / NativeWind + Express/tRPC en puertos `8081` y `3000`.
-- Iconografía de marca cuadrada sin esquinas redondeadas pre-horneadas y registrada en `app.config.ts`.
-- En Expo Web, las funciones exclusivas de hardware (cámara nativa, biometría nativa, hápticos) cuentan con flujo alternativo limpio para no bloquear pruebas en navegador.
+1. **Real-Time TOTP & HOTP Generation**: Strict compliance with TOTP (RFC 6238) and HOTP (RFC 4226), supporting 6- or 8-digit codes, SHA-1 / SHA-256 / SHA-512 algorithms, custom periods with a progressive SVG circular countdown ring, and manual counter advancement for HOTP.
+2. **Authenticator Vault Home**: Instant search by issuer or account name, quick filters (All, Favorites, TOTP, HOTP), auto-detected service brand badges, one-tap clipboard copy with haptic and visual feedback, and clearly labeled live sample accounts.
+3. **QR Code Scanner & Manual Entry**: Native device camera scanning for standard `otpauth://totp/...` and `otpauth://hotp/...` QR codes (with direct URI paste fallback on Web Preview), plus a manual Base32 registration form with live code preview and advanced RFC parameters.
+4. **Account Detail View**: Enlarged tabular monospace OTP code, next-period code preview, inline editing of issuer/account/color, standard `otpauth://` QR code export for migration, revealable Base32 key, and cross-platform destructive delete confirmation.
+5. **Vault Security, Privacy & Appearance**: Configurable 4- or 6-digit PIN lock, optional biometric unlock (Face ID / Touch ID / Fingerprint), lock-on-background toggle, Privacy Mode to mask codes until tapped, System/Light/Dark theme selector, and bulk `otpauth://` URI export/import.
+6. **Interactive 2FA Server Validator**: Cryptographic Base32 test secret generator with scannable QR code, one-tap vault enrollment, live backend verification (`/api/trpc/totp.verify`) with configurable clock-drift tolerance (`±0`, `±1`, `±2`), and a real-time window breakdown strip.
+7. **Developer Integration Center**: Step-by-step RFC 6238 integration blueprint and copy-ready backend snippets for Node.js (TypeScript), Python, Go, and PHP.

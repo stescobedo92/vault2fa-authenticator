@@ -22,27 +22,27 @@ const LANG_ORDER: IntegrationLang[] = ["nodejs", "python", "go", "php"];
 const FLOW_STEPS = [
   {
     step: "01",
-    title: "Registro (Enrollment) en tu backend",
+    title: "Backend Enrollment",
     detail:
-      "Al activar 2FA, tu servidor genera un secreto aleatorio de 160 bits (20 bytes) en Base32, lo guarda cifrado con AES-256 en tu BD (con totpEnabled = false) y devuelve el QR de la URI otpauth://totp/...",
+      "When a user enables 2FA, your server generates a random 160-bit (20-byte) Base32 secret, stores it encrypted with AES-256 in your DB (totpEnabled = false), and returns a QR code for the otpauth://totp/... URI.",
   },
   {
     step: "02",
-    title: "Escaneo y confirmación obligatoria",
+    title: "QR Scan & Mandatory Confirmation",
     detail:
-      "El usuario escanea el QR con Vault2FA (o Microsoft/Google Authenticator) e ingresa el primer código de 6 dígitos. Solo si tu backend lo valida, activa totpEnabled = true y genera 8–10 códigos de respaldo de un solo uso.",
+      "The user scans the QR with Vault2FA (or Microsoft/Google Authenticator) and submits their first 6-digit code. Only after verifying it should you set totpEnabled = true and issue 8–10 single-use backup codes.",
   },
   {
     step: "03",
-    title: "Validación en cada inicio de sesión",
+    title: "Login Verification",
     detail:
-      "Tras validar contraseña (o SSO), solicita el código OTP. Tu backend calcula el TOTP con el secreto almacenado y acepta una ventana de ±1 paso (±30s) para tolerar ligeros desfases de reloj.",
+      "After validating the primary credential (password or SSO), prompt for the OTP code. Your backend verifies it against the stored secret using a ±1 step (±30s) tolerance window for clock drift.",
   },
   {
     step: "04",
-    title: "Protección anti-replay y límite de intentos",
+    title: "Anti-Replay & Rate Limiting",
     detail:
-      "Guarda el último timeStep (Math.floor(Date.now()/30000) + delta) usado por el usuario para impedir que un mismo código se reutilice dentro de los 30s, y aplica rate-limiting (máximo 5 intentos cada 15 min).",
+      "Store the last accepted timeStep (Math.floor(Date.now()/30000) + delta) per user so the same code cannot be replayed within 30s, and apply rate limiting (max 5 failed attempts per 15 min).",
   },
 ];
 
@@ -71,15 +71,14 @@ export default function IntegrateScreen() {
         ]}
       >
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-          Centro de integración 2FA
+          2FA Integration Center
         </Text>
         <Text style={[styles.headerSub, { color: colors.muted }]}>
-          Cómo conectar tus otras apps con Vault2FA sin servidores intermedios
+          Connect your other apps with Vault2FA — no intermediary server required
         </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Standard explanation */}
         <View
           style={[
             styles.highlightCard,
@@ -92,18 +91,17 @@ export default function IntegrateScreen() {
           <View style={styles.highlightHeader}>
             <IconSymbol name="lock.shield.fill" size={20} color={colors.primary} />
             <Text style={[styles.highlightTitle, { color: colors.foreground }]}>
-              Estándar universal RFC 6238 (Sin SDK propietario)
+              Universal RFC 6238 Standard (Zero Proprietary SDK)
             </Text>
           </View>
           <Text style={[styles.highlightBody, { color: colors.foreground }]}>
-            Vault2FA no necesita conectarse por red con tus otras aplicaciones. Ambos lados
-            calculan el mismo código usando únicamente un secreto compartido (Base32) y la hora
-            UTC actual (NTP). Cualquier app que implemente TOTP estándar funcionará al instante
-            con Vault2FA, Microsoft Authenticator y Google Authenticator.
+            Vault2FA does not need a network connection to your other applications. Both sides
+            compute the exact same code using only a shared Base32 secret and UTC time (NTP).
+            Any backend implementing standard TOTP works instantly with Vault2FA, Microsoft
+            Authenticator, and Google Authenticator.
           </Text>
         </View>
 
-        {/* Architecture Flow */}
         <View
           style={[
             styles.card,
@@ -111,7 +109,7 @@ export default function IntegrateScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            Flujo de integración paso a paso
+            Step-by-Step Integration Flow
           </Text>
           <View style={styles.stepsList}>
             {FLOW_STEPS.map((item) => (
@@ -132,7 +130,6 @@ export default function IntegrateScreen() {
           </View>
         </View>
 
-        {/* URI Anatomy */}
         <View
           style={[
             styles.card,
@@ -140,7 +137,7 @@ export default function IntegrateScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            Formato estándar del código QR (otpauth://)
+            Standard QR Provisioning Format (otpauth://)
           </Text>
           <View
             style={[
@@ -149,15 +146,14 @@ export default function IntegrateScreen() {
             ]}
           >
             <Text style={[styles.codeText, { color: colors.primary }]} selectable>
-              otpauth://totp/MiApp:usuario@dominio.com?secret=JBSWY3DPEHPK3PXP&issuer=MiApp&algorithm=SHA1&digits=6&period=30
+              otpauth://totp/MyApp:user@example.com?secret=JBSWY3DPEHPK3PXP&issuer=MyApp&algorithm=SHA1&digits=6&period=30
             </Text>
           </View>
           <Text style={[styles.uriNote, { color: colors.muted }]}>
-            Recomendación de máxima compatibilidad: usa SHA1, 6 dígitos y período de 30 segundos.
+            Recommended defaults for maximum compatibility: SHA1, 6 digits, and 30-second period.
           </Text>
         </View>
 
-        {/* Code Snippets by Language */}
         <View
           style={[
             styles.card,
@@ -165,7 +161,7 @@ export default function IntegrateScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            Código listo para tus otras apps
+            Ready-to-Copy Backend Snippets
           </Text>
 
           <View style={styles.langTabs}>
@@ -196,10 +192,9 @@ export default function IntegrateScreen() {
             })}
           </View>
 
-          {/* Install command */}
           <View style={styles.snippetHeader}>
             <Text style={[styles.snippetLabel, { color: colors.muted }]}>
-              INSTALACIÓN
+              INSTALLATION
             </Text>
             <Pressable
               onPress={() => handleCopy("install", snippet.packageInstall)}
@@ -216,7 +211,7 @@ export default function IntegrateScreen() {
                   { color: copiedId === "install" ? colors.success : colors.primary },
                 ]}
               >
-                {copiedId === "install" ? "Copiado" : "Copiar"}
+                {copiedId === "install" ? "Copied" : "Copy"}
               </Text>
             </Pressable>
           </View>
@@ -231,10 +226,9 @@ export default function IntegrateScreen() {
             </Text>
           </View>
 
-          {/* Enrollment snippet */}
           <View style={styles.snippetHeader}>
             <Text style={[styles.snippetLabel, { color: colors.muted }]}>
-              1. GENERAR SECRETO Y QR (ENROLLMENT)
+              1. GENERATE SECRET & QR (ENROLLMENT)
             </Text>
             <Pressable
               onPress={() => handleCopy("enroll", snippet.enrollCode)}
@@ -251,7 +245,7 @@ export default function IntegrateScreen() {
                   { color: copiedId === "enroll" ? colors.success : colors.primary },
                 ]}
               >
-                {copiedId === "enroll" ? "Copiado" : "Copiar"}
+                {copiedId === "enroll" ? "Copied" : "Copy"}
               </Text>
             </Pressable>
           </View>
@@ -267,10 +261,9 @@ export default function IntegrateScreen() {
             </Text>
           </ScrollView>
 
-          {/* Verification snippet */}
           <View style={styles.snippetHeader}>
             <Text style={[styles.snippetLabel, { color: colors.muted }]}>
-              2. VALIDAR CÓDIGO EN LOGIN
+              2. VERIFY CODE ON LOGIN
             </Text>
             <Pressable
               onPress={() => handleCopy("verify", snippet.verifyCode)}
@@ -287,7 +280,7 @@ export default function IntegrateScreen() {
                   { color: copiedId === "verify" ? colors.success : colors.primary },
                 ]}
               >
-                {copiedId === "verify" ? "Copiado" : "Copiar"}
+                {copiedId === "verify" ? "Copied" : "Copy"}
               </Text>
             </Pressable>
           </View>
@@ -304,7 +297,6 @@ export default function IntegrateScreen() {
           </ScrollView>
         </View>
 
-        {/* Push vs TOTP note */}
         <View
           style={[
             styles.card,
@@ -312,19 +304,19 @@ export default function IntegrateScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            Checklist de producción y nota sobre aprobación Push
+            Production Checklist & Push Approval Note
           </Text>
           <Text style={[styles.checklistItem, { color: colors.muted }]}>
-            • Sincroniza el reloj de tu servidor con NTP para evitar rechazos por deriva.
+            • Keep your server clock synced via NTP to avoid TOTP clock-drift rejections.
           </Text>
           <Text style={[styles.checklistItem, { color: colors.muted }]}>
-            • Cifra el secreto Base32 en reposo (AES-256-GCM) y jamás lo devuelvas en APIs tras el registro.
+            • Encrypt Base32 secrets at rest (AES-256-GCM) and never return them in APIs after enrollment.
           </Text>
           <Text style={[styles.checklistItem, { color: colors.muted }]}>
-            • Genera 8–10 códigos de recuperación hasheados (bcrypt/Argon2) por si el usuario pierde su móvil.
+            • Issue 8–10 hashed recovery codes (bcrypt/Argon2) in case a user loses their phone.
           </Text>
           <Text style={[styles.checklistItem, { color: colors.muted }]}>
-            • ¿Necesitas aprobación con un toque («Aprobar / Rechazar» como Push de Microsoft)? Eso requiere un backend central de desafíos + FCM/APNs además del estándar offline TOTP incluido aquí.
+            • Need one-tap Push Approval ("Approve / Deny" like Microsoft Push)? That requires a central challenge backend + FCM/APNs in addition to the offline TOTP standard built here.
           </Text>
         </View>
       </ScrollView>

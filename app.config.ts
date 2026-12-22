@@ -73,8 +73,8 @@ const config: ExpoConfig = {
     bundleIdentifier: env.iosBundleId,
     "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "Permite a Vault2FA escanear códigos QR otpauth:// para registrar tus cuentas 2FA.",
-        "NSFaceIDUsageDescription": "Permite desbloquear tu bóveda Vault2FA usando Face ID."
+        "NSCameraUsageDescription": "Allow Vault2FA to scan otpauth:// QR codes to add your 2FA accounts.",
+        "NSFaceIDUsageDescription": "Allow Vault2FA to unlock your vault using Face ID."
       }
   },
   android: {
@@ -112,13 +112,13 @@ const config: ExpoConfig = {
     [
       "expo-camera",
       {
-        cameraPermission: "Permite a Vault2FA usar la cámara para escanear códigos QR de autenticación 2FA.",
+        cameraPermission: "Allow Vault2FA to use your camera to scan 2FA authentication QR codes.",
       },
     ],
     [
       "expo-local-authentication",
       {
-        faceIDPermission: "Permite a Vault2FA usar Face ID para proteger tu bóveda de códigos.",
+        faceIDPermission: "Allow Vault2FA to use Face ID to protect your code vault.",
       },
     ],
     [

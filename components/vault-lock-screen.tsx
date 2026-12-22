@@ -50,7 +50,7 @@ export function VaultLockScreen() {
         if (Platform.OS !== "web") {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
         }
-        setError("PIN incorrecto. Inténtalo de nuevo.");
+        setError("Incorrect PIN. Please try again.");
         setPin("");
       }
     }
@@ -63,7 +63,7 @@ export function VaultLockScreen() {
 
   const handleSubmit = async () => {
     if (pin.length < 4) {
-      setError("Ingresa tu PIN de 4 o 6 dígitos.");
+      setError("Enter your 4- or 6-digit PIN.");
       return;
     }
     const ok = await unlockWithPin(pin);
@@ -71,7 +71,7 @@ export function VaultLockScreen() {
       if (Platform.OS !== "web") {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
       }
-      setError("PIN incorrecto. Inténtalo de nuevo.");
+      setError("Incorrect PIN. Please try again.");
       setPin("");
     }
   };
@@ -83,10 +83,10 @@ export function VaultLockScreen() {
           <IconSymbol name="lock.shield.fill" size={40} color={colors.primary} />
         </View>
         <Text style={[styles.title, { color: colors.foreground }]}>
-          Bóveda Vault2FA bloqueada
+          Vault2FA Locked
         </Text>
         <Text style={[styles.subtitle, { color: colors.muted }]}>
-          Ingresa tu PIN para acceder a tus códigos 2FA
+          Enter your PIN to access your 2FA codes
         </Text>
 
         <View style={styles.dotsRow}>
@@ -182,7 +182,7 @@ export function VaultLockScreen() {
               { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={styles.unlockBtnText}>Desbloquear</Text>
+            <Text style={styles.unlockBtnText}>Unlock</Text>
           </Pressable>
           {settings.biometricEnabled && biometricAvailable && Platform.OS !== "web" && (
             <Pressable
@@ -190,7 +190,7 @@ export function VaultLockScreen() {
               style={({ pressed }) => [styles.bioLink, { opacity: pressed ? 0.7 : 1 }]}
             >
               <Text style={[styles.bioLinkText, { color: colors.primary }]}>
-                Usar {biometricLabel}
+                Use {biometricLabel}
               </Text>
             </Pressable>
           )}

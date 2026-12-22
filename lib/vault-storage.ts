@@ -70,7 +70,30 @@ export async function loadVaultAccounts(): Promise<VaultAccount[] | null> {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed as VaultAccount[];
+    if (Array.isArray(parsed)) {
+      let migrated = false;
+      const normalized = (parsed as VaultAccount[]).map((acc) => {
+        if (!acc.isDemo) return acc;
+        const next = { ...acc };
+        if (next.issuer === "Mi App Backend") {
+          next.issuer = "My App Backend";
+          migrated = true;
+        }
+        if (next.accountName === "admin@miapp.com") {
+          next.accountName = "admin@myapp.com";
+          migrated = true;
+        }
+        if (next.accountName === "demo@empresa.com") {
+          next.accountName = "demo@company.com";
+          migrated = true;
+        }
+        return next;
+      });
+      if (migrated) {
+        saveVaultAccounts(normalized).catch(() => {});
+      }
+      return normalized;
+    }
     return null;
   } catch {
     return null;

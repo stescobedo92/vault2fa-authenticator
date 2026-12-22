@@ -59,13 +59,13 @@ export default function AccountDetailScreen() {
       <ScreenContainer edges={["top", "left", "right", "bottom"]}>
         <View style={styles.missingWrap}>
           <Text style={[styles.missingTitle, { color: colors.foreground }]}>
-            Cuenta no encontrada
+            Account not found
           </Text>
           <Pressable
             onPress={() => router.back()}
             style={[styles.backBtnPill, { backgroundColor: colors.primary }]}
           >
-            <Text style={styles.backBtnText}>Volver a la bóveda</Text>
+            <Text style={styles.backBtnText}>Back to Vault</Text>
           </Pressable>
         </View>
       </ScreenContainer>
@@ -100,7 +100,7 @@ export default function AccountDetailScreen() {
     if (!editIssuer.trim()) return;
     await updateAccount(account.id, {
       issuer: editIssuer.trim(),
-      accountName: editAccountName.trim() || "usuario",
+      accountName: editAccountName.trim() || "user",
       accentColor: editColor,
     });
     setEditing(false);
@@ -128,7 +128,7 @@ export default function AccountDetailScreen() {
           <IconSymbol name="chevron.left" size={24} color={colors.foreground} />
         </Pressable>
         <Text style={[styles.headerTitle, { color: colors.foreground }]} numberOfLines={1}>
-          Detalle de cuenta
+          Account Detail
         </Text>
         <Pressable
           onPress={() => updateAccount(account.id, { favorite: !account.favorite })}
@@ -167,11 +167,11 @@ export default function AccountDetailScreen() {
           </View>
 
           <Text style={[styles.codeCaption, { color: colors.muted }]}>
-            CÓDIGO DE VERIFICACIÓN DE UN SOLO USO
+            ONE-TIME VERIFICATION CODE
           </Text>
 
           <Pressable
-            onPress={() => copyWithFeedback(rawCode, "Código OTP copiado")}
+            onPress={() => copyWithFeedback(rawCode, "OTP code copied")}
             style={({ pressed }) => [
               styles.bigCodeBox,
               {
@@ -229,8 +229,8 @@ export default function AccountDetailScreen() {
           >
             <Text style={[styles.nextCodeLabel, { color: colors.muted }]}>
               {account.type === "totp"
-                ? `Próximo código (${timeInfo?.remainingSeconds}s)`
-                : `Siguiente contador (#${account.counter + 1})`}
+                ? `Next code (${timeInfo?.remainingSeconds}s)`
+                : `Next counter (#${account.counter + 1})`}
             </Text>
             <Text style={[styles.nextCodeValue, { color: colors.foreground }]}>
               {nextFormatted}
@@ -238,14 +238,14 @@ export default function AccountDetailScreen() {
           </View>
 
           <Pressable
-            onPress={() => copyWithFeedback(rawCode, "Código OTP copiado")}
+            onPress={() => copyWithFeedback(rawCode, "OTP code copied")}
             style={({ pressed }) => [
               styles.copyPrimaryBtn,
               { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 },
             ]}
           >
             <IconSymbol name="doc.on.doc" size={18} color="#FFFFFF" />
-            <Text style={styles.copyPrimaryText}>Copiar código ahora</Text>
+            <Text style={styles.copyPrimaryText}>Copy Code Now</Text>
           </Pressable>
         </View>
 
@@ -257,11 +257,11 @@ export default function AccountDetailScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            Especificación criptográfica
+            Cryptographic Specification
           </Text>
           <View style={styles.specGrid}>
             <View style={[styles.specCell, { backgroundColor: colors.background }]}>
-              <Text style={[styles.specKey, { color: colors.muted }]}>Estándar</Text>
+              <Text style={[styles.specKey, { color: colors.muted }]}>Standard</Text>
               <Text style={[styles.specVal, { color: colors.foreground }]}>
                 {account.type === "totp" ? "TOTP (RFC 6238)" : "HOTP (RFC 4226)"}
               </Text>
@@ -273,14 +273,14 @@ export default function AccountDetailScreen() {
               </Text>
             </View>
             <View style={[styles.specCell, { backgroundColor: colors.background }]}>
-              <Text style={[styles.specKey, { color: colors.muted }]}>Dígitos</Text>
+              <Text style={[styles.specKey, { color: colors.muted }]}>Digits</Text>
               <Text style={[styles.specVal, { color: colors.foreground }]}>
                 {account.digits}
               </Text>
             </View>
             <View style={[styles.specCell, { backgroundColor: colors.background }]}>
               <Text style={[styles.specKey, { color: colors.muted }]}>
-                {account.type === "totp" ? "Período" : "Contador"}
+                {account.type === "totp" ? "Period" : "Counter"}
               </Text>
               <Text style={[styles.specVal, { color: colors.foreground }]}>
                 {account.type === "totp" ? `${account.period}s` : `#${account.counter}`}
@@ -299,10 +299,10 @@ export default function AccountDetailScreen() {
           <View style={styles.cardHeaderRow}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.sectionTitle, { color: colors.foreground, marginBottom: 2 }]}>
-                QR de migración y clave secreta
+                Migration QR & Secret Key
               </Text>
               <Text style={[styles.sectionSub, { color: colors.muted }]}>
-                Compatible con Microsoft Authenticator, Google Authenticator y cualquier app RFC 6238.
+                Compatible with Microsoft Authenticator, Google Authenticator, and any RFC 6238 app.
               </Text>
             </View>
           </View>
@@ -320,7 +320,7 @@ export default function AccountDetailScreen() {
           >
             <IconSymbol name="qrcode" size={18} color={colors.primary} />
             <Text style={[styles.outlineBtnText, { color: colors.primary }]}>
-              {showQr ? "Ocultar código QR" : "Mostrar código QR otpauth://"}
+              {showQr ? "Hide QR Code" : "Show otpauth:// QR Code"}
             </Text>
           </Pressable>
 
@@ -328,7 +328,7 @@ export default function AccountDetailScreen() {
             <View style={styles.qrWrap}>
               <QrMatrix value={otpauthUri} size={200} />
               <Pressable
-                onPress={() => copyWithFeedback(otpauthUri, "URI otpauth:// copiada")}
+                onPress={() => copyWithFeedback(otpauthUri, "otpauth:// URI copied")}
                 style={({ pressed }) => [
                   styles.smallActionBtn,
                   {
@@ -340,7 +340,7 @@ export default function AccountDetailScreen() {
               >
                 <IconSymbol name="doc.on.doc" size={15} color={colors.primary} />
                 <Text style={[styles.smallActionText, { color: colors.foreground }]}>
-                  Copiar URI otpauth://
+                  Copy otpauth:// URI
                 </Text>
               </Pressable>
             </View>
@@ -348,7 +348,7 @@ export default function AccountDetailScreen() {
 
           <View style={[styles.secretRow, { backgroundColor: colors.background, borderColor: colors.border }]}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.specKey, { color: colors.muted }]}>CLAVE SECRETA BASE32</Text>
+              <Text style={[styles.specKey, { color: colors.muted }]}>BASE32 SECRET KEY</Text>
               <Text
                 style={[styles.secretText, { color: colors.foreground }]}
                 selectable={showSecret}
@@ -367,7 +367,7 @@ export default function AccountDetailScreen() {
               />
             </Pressable>
             <Pressable
-              onPress={() => copyWithFeedback(account.secret, "Clave Base32 copiada")}
+              onPress={() => copyWithFeedback(account.secret, "Base32 key copied")}
               style={styles.secretIconBtn}
             >
               <IconSymbol name="doc.on.doc" size={18} color={colors.primary} />
@@ -384,13 +384,13 @@ export default function AccountDetailScreen() {
         >
           <View style={styles.cardHeaderRow}>
             <Text style={[styles.sectionTitle, { color: colors.foreground, marginBottom: 0 }]}>
-              Administrar cuenta
+              Manage Account
             </Text>
             {!editing && (
               <Pressable onPress={handleStartEdit} style={styles.editTrigger}>
                 <IconSymbol name="pencil" size={16} color={colors.primary} />
                 <Text style={[styles.editTriggerText, { color: colors.primary }]}>
-                  Editar
+                  Edit
                 </Text>
               </Pressable>
             )}
@@ -398,7 +398,7 @@ export default function AccountDetailScreen() {
 
           {editing ? (
             <View style={{ marginTop: 12 }}>
-              <Text style={[styles.inputLabel, { color: colors.foreground }]}>Emisor</Text>
+              <Text style={[styles.inputLabel, { color: colors.foreground }]}>Issuer</Text>
               <TextInput
                 value={editIssuer}
                 onChangeText={setEditIssuer}
@@ -412,6 +412,7 @@ export default function AccountDetailScreen() {
                 ]}
               />
               <Text style={[styles.inputLabel, { color: colors.foreground }]}>Cuenta</Text>
+              <Text style={[styles.inputLabel, { color: colors.foreground }]}>Account</Text>
               <TextInput
                 value={editAccountName}
                 onChangeText={setEditAccountName}
@@ -426,6 +427,7 @@ export default function AccountDetailScreen() {
                 ]}
               />
               <Text style={[styles.inputLabel, { color: colors.foreground }]}>Color</Text>
+              <Text style={[styles.inputLabel, { color: colors.foreground }]}>Badge Color</Text>
               <View style={styles.swatchRow}>
                 {ACCENT_SWATCHES.map((s) => (
                   <Pressable
@@ -453,14 +455,14 @@ export default function AccountDetailScreen() {
                   ]}
                 >
                   <Text style={[styles.editCancelText, { color: colors.foreground }]}>
-                    Cancelar
+                    Cancel
                   </Text>
                 </Pressable>
                 <Pressable
                   onPress={handleSaveEdit}
                   style={[styles.editSaveBtn, { backgroundColor: colors.primary }]}
                 >
-                  <Text style={styles.editSaveText}>Guardar cambios</Text>
+                  <Text style={styles.editSaveText}>Save Changes</Text>
                 </Pressable>
               </View>
             </View>
@@ -478,7 +480,7 @@ export default function AccountDetailScreen() {
             >
               <IconSymbol name="trash.fill" size={17} color={colors.error} />
               <Text style={[styles.deleteBtnText, { color: colors.error }]}>
-                Eliminar cuenta de esta bóveda
+                Remove account from this vault
               </Text>
             </Pressable>
           )}
@@ -496,10 +498,10 @@ export default function AccountDetailScreen() {
 
       <ConfirmModal
         visible={confirmDelete}
-        title="¿Eliminar esta cuenta 2FA?"
-        message={`Se eliminará "${account.issuer} (${account.accountName})" de Vault2FA. Asegúrate de haber desactivado 2FA o guardado un respaldo antes de continuar.`}
-        confirmLabel="Eliminar"
-        cancelLabel="Cancelar"
+        title="Remove this 2FA account?"
+        message={`"${account.issuer} (${account.accountName})" will be removed from Vault2FA. Make sure you have disabled 2FA or saved a backup before continuing.`}
+        confirmLabel="Remove"
+        cancelLabel="Cancel"
         destructive
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmDelete(false)}

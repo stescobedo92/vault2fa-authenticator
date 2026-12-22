@@ -30,7 +30,7 @@ export function QrMatrix({ value, size = 200, quietZone = 2 }: QrMatrixProps) {
       return {
         total: 25,
         pathD: "",
-        error: err instanceof Error ? err.message : "Error al generar QR",
+        error: err instanceof Error ? err.message : "Error generating QR code",
       };
     }
   }, [value, quietZone]);

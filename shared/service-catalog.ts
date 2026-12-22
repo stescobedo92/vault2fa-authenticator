@@ -18,7 +18,7 @@ const KNOWN_SERVICES: Array<{ match: RegExp; brand: ServiceBrand }> = [
   { match: /gitlab/i, brand: { label: "GitLab", color: "#FC6D26", short: "GL" } },
   { match: /apple|icloud/i, brand: { label: "Apple", color: "#1D1D1F", short: "AP" } },
   { match: /binance|coinbase|crypto/i, brand: { label: "Crypto", color: "#D97706", short: "CR" } },
-  { match: /mi\s?app|vault2fa|backend|demo/i, brand: { label: "Mi App", color: "#0F766E", short: "2FA" } },
+  { match: /my\s?app|mi\s?app|vault2fa|backend|demo/i, brand: { label: "My App", color: "#0F766E", short: "2FA" } },
 ];
 
 const FALLBACK_COLORS = [
@@ -75,7 +75,7 @@ export const INITIAL_DEMO_ACCOUNTS: VaultAccount[] = [
   {
     id: "demo-microsoft",
     issuer: "Microsoft",
-    accountName: "demo@empresa.com",
+    accountName: "demo@company.com",
     secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
     type: "totp",
     algorithm: "SHA1",
@@ -104,8 +104,8 @@ export const INITIAL_DEMO_ACCOUNTS: VaultAccount[] = [
   },
   {
     id: "demo-miapp",
-    issuer: "Mi App Backend",
-    accountName: "admin@miapp.com",
+    issuer: "My App Backend",
+    accountName: "admin@myapp.com",
     secret: "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU",
     type: "totp",
     algorithm: "SHA1",
@@ -137,11 +137,11 @@ export const INTEGRATION_SNIPPETS: Record<IntegrationLang, IntegrationSnippet> =
     enrollCode: `import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
 
-// 1. Generar secreto único de 160 bits para el usuario
+// 1. Generate a unique 160-bit secret for the user
 const secret = new OTPAuth.Secret({ size: 20 });
 
 const totp = new OTPAuth.TOTP({
-  issuer: "Mi App",
+  issuer: "My App",
   label: user.email,
   algorithm: "SHA1",
   digits: 6,
@@ -149,13 +149,13 @@ const totp = new OTPAuth.TOTP({
   secret,
 });
 
-// 2. Guardar secret.base32 CIFRADO en tu BD (totpEnabled = false)
+// 2. Store secret.base32 ENCRYPTED in your DB (totpEnabled = false)
 await db.users.update(user.id, {
   totpSecretEncrypted: encryptAES256(secret.base32),
   totpEnabled: false,
 });
 
-// 3. Enviar el QR al frontend para escanearlo en Vault2FA
+// 3. Return the QR code to your frontend to scan in Vault2FA
 const otpauthUri = totp.toString();
 const qrDataUrl = await QRCode.toDataURL(otpauthUri);
 return { qrDataUrl, manualKey: secret.base32 };`,
@@ -166,7 +166,7 @@ export async function verifyUser2FA(userId: string, code: string) {
   const secretBase32 = decryptAES256(user.totpSecretEncrypted);
 
   const totp = new OTPAuth.TOTP({
-    issuer: "Mi App",
+    issuer: "My App",
     label: user.email,
     algorithm: "SHA1",
     digits: 6,
@@ -174,16 +174,16 @@ export async function verifyUser2FA(userId: string, code: string) {
     secret: OTPAuth.Secret.fromBase32(secretBase32),
   });
 
-  // Tolerancia de ±1 ventana (±30s) para desfase de reloj
+  // Allow ±1 window (±30s) tolerance for minor clock drift
   const delta = totp.validate({ token: code.trim(), window: 1 });
   if (delta === null) {
-    return { ok: false, error: "Código 2FA inválido o expirado" };
+    return { ok: false, error: "Invalid or expired 2FA code" };
   }
 
-  // Protección anti-replay: rechazar si ya se usó ese timeStep
+  // Anti-replay protection: reject if this timeStep was already used
   const usedStep = Math.floor(Date.now() / 1000 / 30) + delta;
   if (user.lastTotpStep !== null && usedStep <= user.lastTotpStep) {
-    return { ok: false, error: "Código ya utilizado" };
+    return { ok: false, error: "Code already used" };
   }
 
   await db.users.update(user.id, { lastTotpStep: usedStep, totpEnabled: true });
@@ -196,16 +196,16 @@ export async function verifyUser2FA(userId: string, code: string) {
     packageInstall: "pip install pyotp qrcode[pil]",
     enrollCode: `import pyotp
 
-# 1. Crear secreto Base32 de 160 bits (32 chars)
+# 1. Create a 160-bit Base32 secret (32 characters)
 secret = pyotp.random_base32()
 
-# 2. Guardar cifrado en BD con totp_enabled = False
+# 2. Store encrypted in DB with totp_enabled = False
 save_encrypted_secret(user.id, secret, enabled=False)
 
-# 3. Generar URI estándar otpauth:// para el QR
+# 3. Build standard otpauth:// provisioning URI for the QR code
 uri = pyotp.totp.TOTP(secret).provisioning_uri(
     name=user.email,
-    issuer_name="Mi App",
+    issuer_name="My App",
 )
 return {"otpauth_uri": uri, "manual_secret": secret}`,
     verifyCode: `import time
@@ -215,11 +215,11 @@ def verify_user_2fa(user, code: str) -> bool:
     secret = decrypt_secret(user.totp_secret_encrypted)
     totp = pyotp.TOTP(secret, digits=6, interval=30)
 
-    # valid_window=1 acepta paso anterior (-30s), actual y siguiente (+30s)
+    # valid_window=1 accepts previous (-30s), current, and next (+30s) step
     if not totp.verify(code.strip(), valid_window=1):
         return False
 
-    # Evitar reutilización del mismo código (anti-replay)
+    # Prevent reusing the same code within the 30s window (anti-replay)
     current_step = int(time.time() // 30)
     if user.last_totp_step and current_step <= user.last_totp_step:
         return False
@@ -232,7 +232,7 @@ def verify_user_2fa(user, code: str) -> bool:
     name: "Go",
     packageInstall: "go get github.com/pquerna/otp/totp",
     enrollCode: `key, err := totp.Generate(totp.GenerateOpts{
-    Issuer:      "Mi App",
+    Issuer:      "My App",
     AccountName: user.Email,
     Period:      30,
     Digits:      otp.DigitsSix,
@@ -242,10 +242,10 @@ if err != nil {
     return err
 }
 
-// Guardar key.Secret() cifrado en la base de datos
+// Store key.Secret() encrypted in your database
 saveEncryptedSecret(user.ID, key.Secret())
 
-// key.URL() devuelve el enlace otpauth:// para generar el QR
+// key.URL() returns the otpauth:// URI to render as a QR code
 return key.URL(), key.Secret()`,
     verifyCode: `valid, err := totp.ValidateCustom(
     strings.TrimSpace(code),
@@ -253,13 +253,13 @@ return key.URL(), key.Secret()`,
     time.Now().UTC(),
     totp.ValidateOpts{
         Period:    30,
-        Skew:      1, // ±1 ventana (±30 segundos)
+        Skew:      1, // ±1 window (±30 seconds)
         Digits:    otp.DigitsSix,
         Algorithm: otp.AlgorithmSHA1,
     },
 )
 if err != nil || !valid {
-    return errors.New("código 2FA inválido")
+    return errors.New("invalid 2FA code")
 }`,
   },
   php: {
@@ -270,10 +270,10 @@ if err != nil || !valid {
 use OTPHP\\TOTP;
 
 $totp = TOTP::generate();
-$totp->setIssuer('Mi App');
+$totp->setIssuer('My App');
 $totp->setLabel($user->email);
 
-// Guardar $totp->getSecret() cifrado en tu BD
+// Store $totp->getSecret() encrypted in your database
 $secret = $totp->getSecret();
 $otpauthUri = $totp->getProvisioningUri();`,
     verifyCode: `<?php
@@ -281,12 +281,12 @@ use OTPHP\\TOTP;
 
 $totp = TOTP::createFromSecret(decryptSecret($user->totp_secret));
 
-// Ventana de tolerancia ±1 paso (±30 segundos)
+// Tolerance window ±1 step (±30 seconds)
 $isValid = $totp->verify(trim($code), null, 1);
 
 if (!$isValid) {
     http_response_code(401);
-    echo json_encode(['error' => 'Código 2FA inválido']);
+    echo json_encode(['error' => 'Invalid 2FA code']);
     exit;
 }`,
   },

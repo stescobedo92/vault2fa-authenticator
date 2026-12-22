@@ -11,7 +11,7 @@
 
 ---
 
-## Screenshots
+## Screenshots (Dark Mode)
 
 <table>
   <tr>
@@ -45,7 +45,7 @@
     <td align="center">
       <img src="docs/screenshots/06-vault-security.png" alt="Vault Security Settings" width="240" /><br />
       <strong>Vault Security & Portability</strong><br />
-      <sub>PIN, Face ID / Fingerprint, Privacy Mode & URIs</sub>
+      <sub>PIN, biometrics, Privacy Mode, Dark/Light theme & URIs</sub>
     </td>
   </tr>
 </table>
@@ -58,7 +58,7 @@
 - **Microsoft Authenticator-Style Vault**: Instant search, category filters (*All*, *Favorites*, *TOTP*, *HOTP*), auto-detected service brand badges, progressive color SVG countdown ring (Azure Blue -> Amber -> Coral Red), and one-tap clipboard copy with haptic feedback.
 - **QR Code Scanner & Manual Setup**: Native device camera scanner for standard `otpauth://totp/...` and `otpauth://hotp/...` QR codes (`expo-camera`), direct URI paste importer, and manual Base32 secret entry with real-time code preview.
 - **Detailed Account View**: Large tabular monospace code display, next-period code preview so you never miss the final seconds, inline account editing, standard `otpauth://` QR export for device migration, revealable Base32 key, and safe deletion confirmation.
-- **Vault Security & Privacy**: Protect access with a 4- or 6-digit PIN (`expo-secure-store`), optional biometric unlock via Face ID or fingerprint (`expo-local-authentication`), automatic lock on background, Privacy Mode (masks codes until tapped), and bulk `otpauth://` URI backup/import.
+- **Vault Security, Privacy & Themes**: Protect access with a 4- or 6-digit PIN (`expo-secure-store`), optional biometric unlock via Face ID or fingerprint (`expo-local-authentication`), automatic lock on background, Privacy Mode (masks codes until tapped), selectable **Dark / Light / System** appearance, and bulk `otpauth://` URI backup/import.
 - **Built-In 2FA Server Validator**: Generate cryptographic 160-bit Base32 test secrets with scannable QR codes, enroll them into your vault in one tap, and verify codes against the real Express/tRPC backend (`/api/trpc/totp.verify`) with configurable clock-drift tolerance (`±0`, `±1`, `±2` time steps).
 - **Developer Integration Hub**: In-app documentation and ready-to-copy server code snippets for **Node.js (TypeScript)**, **Python**, **Go**, and **PHP**.
 

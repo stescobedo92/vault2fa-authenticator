@@ -97,7 +97,7 @@ export function AccountCard({
             {account.isDemo && (
               <View style={[styles.demoPill, { backgroundColor: `${colors.primary}15` }]}>
                 <Text style={[styles.demoPillText, { color: colors.primary }]}>
-                  Ejemplo
+                  Sample
                 </Text>
               </View>
             )}
@@ -152,9 +152,9 @@ export function AccountCard({
               ]}
             >
               {justCopied
-                ? "Copiado"
+                ? "Copied"
                 : isHidden
-                  ? "Toca para revelar"
+                  ? "Tap to reveal"
                   : `${account.type.toUpperCase()} · ${account.algorithm}`}
             </Text>
           </View>

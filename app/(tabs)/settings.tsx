@@ -16,9 +16,17 @@ import { ConfirmModal } from "@/components/confirm-modal";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useVault } from "@/lib/vault-context";
+import { useThemeContext, type ThemePreference } from "@/lib/theme-provider";
+
+const THEME_OPTIONS: Array<{ id: ThemePreference; label: string }> = [
+  { id: "dark", label: "Dark" },
+  { id: "light", label: "Light" },
+  { id: "system", label: "System" },
+];
 
 export default function SecuritySettingsScreen() {
   const colors = useColors();
+  const { themePreference, setThemePreference } = useThemeContext();
   const {
     accounts,
     settings,
@@ -51,11 +59,11 @@ export default function SecuritySettingsScreen() {
   const handleSavePin = async () => {
     setPinError(null);
     if (!/^\d{4}$|^\d{6}$/.test(pinDraft)) {
-      setPinError("El PIN debe tener exactamente 4 o 6 dígitos numéricos.");
+      setPinError("PIN must be exactly 4 or 6 numeric digits.");
       return;
     }
     if (pinDraft !== pinConfirm) {
-      setPinError("Los dos campos del PIN no coinciden.");
+      setPinError("PIN confirmation does not match.");
       return;
     }
     await enablePinLock(pinDraft);
@@ -65,17 +73,17 @@ export default function SecuritySettingsScreen() {
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }
-    notify("Bloqueo por PIN activado en la bóveda.");
+    notify("Vault PIN lock enabled.");
   };
 
   const handleExportUris = async () => {
     const exported = exportAsUris();
     if (!exported) {
-      notify("No hay cuentas para exportar.");
+      notify("No accounts available to export.");
       return;
     }
     await Clipboard.setStringAsync(exported);
-    notify(`${accounts.length} enlaces otpauth:// copiados al portapapeles.`);
+    notify(`${accounts.length} otpauth:// URIs copied to clipboard.`);
   };
 
   const handleImportUris = async () => {
@@ -83,7 +91,7 @@ export default function SecuritySettingsScreen() {
     setImportText("");
     setShowImport(false);
     notify(
-      `Importación completada: ${res.added} agregadas${res.skipped > 0 ? `, ${res.skipped} omitidas` : ""}.`,
+      `Import complete: ${res.added} added${res.skipped > 0 ? `, ${res.skipped} skipped` : ""}.`,
     );
   };
 
@@ -96,10 +104,10 @@ export default function SecuritySettingsScreen() {
         ]}
       >
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-          Seguridad de la bóveda
+          Vault Security
         </Text>
         <Text style={[styles.headerSub, { color: colors.muted }]}>
-          Bloqueo PIN, biometría, privacidad y portabilidad
+          PIN lock, biometrics, privacy, appearance & portability
         </Text>
       </View>
 
@@ -121,7 +129,7 @@ export default function SecuritySettingsScreen() {
           </View>
         )}
 
-        {/* Access Lock Card */}
+        {/* Access Protection Card */}
         <View
           style={[
             styles.card,
@@ -129,18 +137,18 @@ export default function SecuritySettingsScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            Protección de acceso
+            Access Protection
           </Text>
 
           <View style={styles.rowItem}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Bloqueo con PIN
+                PIN Lock
               </Text>
               <Text style={[styles.rowSub, { color: colors.muted }]}>
                 {settings.pinEnabled
-                  ? "Activo — exige PIN al abrir la bóveda."
-                  : "Protege tus secretos 2FA con un PIN de 4 o 6 dígitos."}
+                  ? "Enabled — requires your PIN to open the vault."
+                  : "Protect your 2FA secrets with a 4- or 6-digit PIN."}
               </Text>
             </View>
             <Pressable
@@ -167,7 +175,7 @@ export default function SecuritySettingsScreen() {
                   { color: settings.pinEnabled ? colors.error : "#FFFFFF" },
                 ]}
               >
-                {settings.pinEnabled ? "Desactivar" : "Configurar"}
+                {settings.pinEnabled ? "Disable" : "Set Up"}
               </Text>
             </Pressable>
           </View>
@@ -185,7 +193,7 @@ export default function SecuritySettingsScreen() {
                 ]}
               >
                 <Text style={[styles.smallBtnText, { color: colors.foreground }]}>
-                  Cambiar PIN
+                  Change PIN
                 </Text>
               </Pressable>
               <Pressable
@@ -197,7 +205,7 @@ export default function SecuritySettingsScreen() {
               >
                 <IconSymbol name="lock.fill" size={14} color={colors.primary} />
                 <Text style={[styles.smallBtnText, { color: colors.primary }]}>
-                  Bloquear ahora
+                  Lock Now
                 </Text>
               </Pressable>
             </View>
@@ -211,12 +219,12 @@ export default function SecuritySettingsScreen() {
               ]}
             >
               <Text style={[styles.pinFormTitle, { color: colors.foreground }]}>
-                {settings.pinEnabled ? "Nuevo PIN (4 o 6 dígitos)" : "Crear PIN de bóveda"}
+                {settings.pinEnabled ? "New PIN (4 or 6 digits)" : "Create Vault PIN"}
               </Text>
               <TextInput
                 value={pinDraft}
                 onChangeText={setPinDraft}
-                placeholder="Ingresa 4 o 6 dígitos"
+                placeholder="Enter 4 or 6 digits"
                 placeholderTextColor={colors.muted}
                 keyboardType="number-pad"
                 secureTextEntry
@@ -233,7 +241,7 @@ export default function SecuritySettingsScreen() {
               <TextInput
                 value={pinConfirm}
                 onChangeText={setPinConfirm}
-                placeholder="Confirma tu PIN"
+                placeholder="Confirm your PIN"
                 placeholderTextColor={colors.muted}
                 keyboardType="number-pad"
                 secureTextEntry
@@ -263,7 +271,7 @@ export default function SecuritySettingsScreen() {
                   ]}
                 >
                   <Text style={[styles.smallBtnText, { color: colors.foreground }]}>
-                    Cancelar
+                    Cancel
                   </Text>
                 </Pressable>
                 <Pressable
@@ -274,7 +282,7 @@ export default function SecuritySettingsScreen() {
                   ]}
                 >
                   <Text style={[styles.smallBtnText, { color: "#FFFFFF" }]}>
-                    Guardar PIN
+                    Save PIN
                   </Text>
                 </Pressable>
               </View>
@@ -286,16 +294,16 @@ export default function SecuritySettingsScreen() {
           <View style={styles.rowItem}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Desbloqueo con {biometricLabel}
+                Unlock with {biometricLabel}
               </Text>
               <Text style={[styles.rowSub, { color: colors.muted }]}>
                 {Platform.OS === "web"
-                  ? "Disponible al abrir la app en iOS o Android con sensor biométrico."
+                  ? "Available when running on iOS or Android with biometric hardware."
                   : !biometricAvailable
-                    ? "No se detectó biometría configurada en este dispositivo."
+                    ? "No enrolled biometrics detected on this device."
                     : !settings.pinEnabled
-                      ? "Activa primero un PIN de respaldo para habilitar biometría."
-                      : `Usa ${biometricLabel} para desbloquear al instante.`}
+                      ? "Enable a fallback PIN first to turn on biometric unlock."
+                      : `Use ${biometricLabel} for instant vault unlock.`}
               </Text>
             </View>
             <Switch
@@ -311,10 +319,10 @@ export default function SecuritySettingsScreen() {
           <View style={styles.rowItem}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Bloquear al ir a segundo plano
+                Lock when backgrounded
               </Text>
               <Text style={[styles.rowSub, { color: colors.muted }]}>
-                Solicita desbloqueo automáticamente cuando vuelvas a la app.
+                Automatically require unlock whenever you return to the app.
               </Text>
             </View>
             <Switch
@@ -326,7 +334,7 @@ export default function SecuritySettingsScreen() {
           </View>
         </View>
 
-        {/* Privacy Card */}
+        {/* Privacy & Appearance Card */}
         <View
           style={[
             styles.card,
@@ -334,16 +342,16 @@ export default function SecuritySettingsScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            Privacidad en pantalla
+            Privacy & Appearance
           </Text>
           <View style={styles.rowItem}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>
-                Modo de privacidad (ocultar códigos)
+                Privacy Mode (hide codes)
               </Text>
               <Text style={[styles.rowSub, { color: colors.muted }]}>
-                Muestra «••• •••» en la lista principal y revela cada código durante 5 segundos
-                solo cuando lo tocas.
+                Masks codes as "••• •••" in the vault and reveals each code for 5 seconds
+                when tapped.
               </Text>
             </View>
             <Switch
@@ -351,6 +359,39 @@ export default function SecuritySettingsScreen() {
               onValueChange={(val) => updateSettings({ privacyMode: val })}
               trackColor={{ false: colors.border, true: colors.primary }}
             />
+          </View>
+
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+          <Text style={[styles.rowTitle, { color: colors.foreground, marginBottom: 8 }]}>
+            Theme
+          </Text>
+          <View style={styles.themeRow}>
+            {THEME_OPTIONS.map((opt) => {
+              const active = themePreference === opt.id;
+              return (
+                <Pressable
+                  key={opt.id}
+                  onPress={() => setThemePreference(opt.id)}
+                  style={[
+                    styles.themePill,
+                    {
+                      backgroundColor: active ? colors.primary : colors.background,
+                      borderColor: active ? colors.primary : colors.border,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.themePillText,
+                      { color: active ? "#FFFFFF" : colors.foreground },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
         </View>
 
@@ -362,11 +403,11 @@ export default function SecuritySettingsScreen() {
           ]}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            Portabilidad (URIs otpauth://)
+            Portability (otpauth:// URIs)
           </Text>
           <Text style={[styles.rowSub, { color: colors.muted, marginBottom: 12 }]}>
-            Exporta tus cuentas en formato estándar para migrarlas o importa múltiples líneas
-            otpauth:// de una vez.
+            Export your accounts in standard URI format to migrate devices, or bulk-import
+            multiple otpauth:// lines at once.
           </Text>
 
           <View style={styles.portBtns}>
@@ -383,7 +424,7 @@ export default function SecuritySettingsScreen() {
             >
               <IconSymbol name="square.and.arrow.up" size={16} color={colors.primary} />
               <Text style={[styles.portBtnText, { color: colors.foreground }]}>
-                Copiar respaldo URIs
+                Copy URI Backup
               </Text>
             </Pressable>
 
@@ -400,7 +441,7 @@ export default function SecuritySettingsScreen() {
             >
               <IconSymbol name="square.and.arrow.down" size={16} color={colors.primary} />
               <Text style={[styles.portBtnText, { color: colors.foreground }]}>
-                Importar URIs
+                Import URIs
               </Text>
             </Pressable>
           </View>
@@ -410,7 +451,7 @@ export default function SecuritySettingsScreen() {
               <TextInput
                 value={importText}
                 onChangeText={setImportText}
-                placeholder="Pega una o varias líneas otpauth://totp/..."
+                placeholder="Paste one or more otpauth://totp/... lines"
                 placeholderTextColor={colors.muted}
                 multiline
                 autoCapitalize="none"
@@ -435,7 +476,7 @@ export default function SecuritySettingsScreen() {
                   },
                 ]}
               >
-                <Text style={styles.importConfirmText}>Importar cuentas</Text>
+                <Text style={styles.importConfirmText}>Import Accounts</Text>
               </Pressable>
             </View>
           )}
@@ -443,37 +484,37 @@ export default function SecuritySettingsScreen() {
           <Pressable
             onPress={async () => {
               await restoreDemoAccounts();
-              notify("Cuentas de ejemplo restauradas.");
+              notify("Sample accounts restored.");
             }}
             style={styles.restoreLink}
           >
             <Text style={[styles.restoreLinkText, { color: colors.primary }]}>
-              Restaurar cuentas de ejemplo
+              Restore sample accounts
             </Text>
           </Pressable>
         </View>
 
         <View style={styles.footerInfo}>
           <Text style={[styles.footerText, { color: colors.muted }]}>
-            Vault2FA Authenticator · Estándares RFC 6238 (TOTP) y RFC 4226 (HOTP)
+            Vault2FA Authenticator · RFC 6238 (TOTP) & RFC 4226 (HOTP)
           </Text>
           <Text style={[styles.footerText, { color: colors.muted }]}>
-            Tus secretos se almacenan localmente en el almacenamiento seguro del dispositivo.
+            All secrets are stored locally in your device's secure storage.
           </Text>
         </View>
       </ScrollView>
 
       <ConfirmModal
         visible={confirmDisablePin}
-        title="¿Desactivar bloqueo por PIN?"
-        message="La bóveda se abrirá directamente sin solicitar PIN ni biometría."
-        confirmLabel="Desactivar"
-        cancelLabel="Mantener activo"
+        title="Disable PIN lock?"
+        message="The vault will open directly without requesting a PIN or biometrics."
+        confirmLabel="Disable"
+        cancelLabel="Keep Enabled"
         destructive
         onConfirm={async () => {
           setConfirmDisablePin(false);
           await disablePinLock();
-          notify("Bloqueo por PIN desactivado.");
+          notify("Vault PIN lock disabled.");
         }}
         onCancel={() => setConfirmDisablePin(false)}
       />
@@ -596,6 +637,22 @@ const styles = StyleSheet.create({
   pinFormBtns: {
     flexDirection: "row",
     gap: 10,
+  },
+  themeRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  themePill: {
+    flex: 1,
+    height: 38,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  themePillText: {
+    fontSize: 12,
+    fontWeight: "700",
   },
   portBtns: {
     flexDirection: "row",

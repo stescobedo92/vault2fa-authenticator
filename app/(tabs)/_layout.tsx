@@ -36,7 +36,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Autenticador",
+          title: "Authenticator",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={24} name="lock.shield.fill" color={color} />
           ),
@@ -45,7 +45,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="validator"
         options={{
-          title: "Validador",
+          title: "Validator",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={24} name="checkmark.shield.fill" color={color} />
           ),
@@ -54,7 +54,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="integrate"
         options={{
-          title: "Integrar",
+          title: "Integrate",
           tabBarIcon: ({ color }) => (
             <IconSymbol
               size={24}
@@ -67,7 +67,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Seguridad",
+          title: "Security",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={24} name="gearshape.fill" color={color} />
           ),

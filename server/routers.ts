@@ -42,8 +42,8 @@ export const appRouter = router({
       .input(
         z
           .object({
-            issuer: z.string().min(1).max(60).default("Mi App Servidor"),
-            accountName: z.string().min(1).max(80).default("usuario@miapp.com"),
+            issuer: z.string().min(1).max(60).default("My App Server"),
+            accountName: z.string().min(1).max(80).default("user@myapp.com"),
             algorithm: otpAlgorithmSchema,
             digits: otpDigitsSchema,
             period: z.number().int().min(10).max(300).default(30),
@@ -52,8 +52,8 @@ export const appRouter = router({
       )
       .mutation(({ input }) => {
         const cfg = input ?? {
-          issuer: "Mi App Servidor",
-          accountName: "usuario@miapp.com",
+          issuer: "My App Server",
+          accountName: "user@myapp.com",
           algorithm: "SHA1" as const,
           digits: 6 as const,
           period: 30,
@@ -104,7 +104,7 @@ export const appRouter = router({
             currentStep: Math.floor(Date.now() / 1000 / input.period),
             nextCounter: null,
             serverTimestampMs: Date.now(),
-            message: "La clave secreta Base32 no es válida.",
+            message: "The provided Base32 secret key is not valid.",
           };
         }
 
@@ -123,8 +123,8 @@ export const appRouter = router({
             nextCounter: res.nextCounter,
             serverTimestampMs: nowMs,
             message: res.valid
-              ? `Código HOTP verificado en servidor (desfase de contador: +${res.delta}).`
-              : "Código HOTP inválido para el contador actual.",
+              ? `HOTP code verified on server (counter offset: +${res.delta}).`
+              : "Invalid HOTP code for the current counter.",
           };
         }
 
@@ -136,14 +136,14 @@ export const appRouter = router({
           timestampMs: nowMs,
         });
 
-        let message = "Código TOTP inválido o fuera de la ventana temporal.";
+        let message = "Invalid TOTP code or outside the allowed time window.";
         if (res.valid) {
           if (res.delta === 0) {
-            message = "Verificado en servidor — coincidencia exacta en ventana actual (Δ 0).";
+            message = "Verified on server — exact match in current window (Δ 0).";
           } else if (res.delta !== null && res.delta < 0) {
-            message = `Verificado en servidor — ventana anterior aceptada (Δ ${res.delta}, ${res.delta * input.period}s).`;
+            message = `Verified on server — previous window accepted (Δ ${res.delta}, ${res.delta * input.period}s).`;
           } else if (res.delta !== null && res.delta > 0) {
-            message = `Verificado en servidor — ventana siguiente aceptada (Δ +${res.delta}, +${res.delta * input.period}s).`;
+            message = `Verified on server — next window accepted (Δ +${res.delta}, +${res.delta * input.period}s).`;
           }
         }
 

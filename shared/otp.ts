@@ -79,7 +79,7 @@ export function isValidBase32(input: string): boolean {
 export function base32Decode(input: string): Uint8Array {
   const clean = normalizeBase32(input);
   if (!clean) {
-    throw new Error("La clave secreta Base32 no puede estar vacía.");
+    throw new Error("Base32 secret key cannot be empty.");
   }
 
   let bits = 0;
@@ -90,7 +90,7 @@ export function base32Decode(input: string): Uint8Array {
     const ch = clean[i];
     const idx = BASE32_LOOKUP[ch];
     if (idx === undefined) {
-      throw new Error(`Carácter Base32 inválido: "${ch}"`);
+      throw new Error(`Invalid Base32 character: "${ch}"`);
     }
     value = (value << 5) | idx;
     bits += 5;
@@ -433,18 +433,18 @@ export function formatOtpCode(code: string): string {
 export function parseOtpAuthUri(rawUri: string): ParsedOtpAuth {
   const trimmed = rawUri.trim();
   if (!trimmed.toLowerCase().startsWith("otpauth://")) {
-    throw new Error("El código QR o enlace no comienza con otpauth://");
+    throw new Error("QR code or URI must start with otpauth://");
   }
 
   const withoutScheme = trimmed.slice("otpauth://".length);
   const slashIdx = withoutScheme.indexOf("/");
   if (slashIdx === -1) {
-    throw new Error("Formato de URI otpauth inválido.");
+    throw new Error("Invalid otpauth URI format.");
   }
 
   const typeRaw = withoutScheme.slice(0, slashIdx).toLowerCase();
   if (typeRaw !== "totp" && typeRaw !== "hotp") {
-    throw new Error(`Tipo OTP no soportado: "${typeRaw}". Usa totp o hotp.`);
+    throw new Error(`Unsupported OTP type: "${typeRaw}". Use totp or hotp.`);
   }
   const type: OtpType = typeRaw;
 
@@ -466,13 +466,13 @@ export function parseOtpAuthUri(rawUri: string): ParsedOtpAuth {
   const secretRaw = params.get("secret") ?? "";
   const secret = normalizeBase32(secretRaw);
   if (!isValidBase32(secret)) {
-    throw new Error("La URI otpauth no contiene un secreto Base32 válido.");
+    throw new Error("The otpauth URI does not contain a valid Base32 secret.");
   }
 
   const paramIssuer = params.get("issuer")?.trim() ?? "";
-  const issuer = paramIssuer || labelIssuer || "Servicio 2FA";
+  const issuer = paramIssuer || labelIssuer || "2FA Service";
   if (!accountName) {
-    accountName = "Cuenta";
+    accountName = "Account";
   }
 
   const algorithm = normalizeAlgorithm(params.get("algorithm"));
@@ -510,7 +510,7 @@ export function buildOtpAuthUri(account: {
   counter: number;
 }): string {
   const issuer = account.issuer.trim() || "Vault2FA";
-  const accountName = account.accountName.trim() || "usuario";
+  const accountName = account.accountName.trim() || "user";
   const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(accountName)}`;
   const params = new URLSearchParams();
   params.set("secret", normalizeBase32(account.secret));

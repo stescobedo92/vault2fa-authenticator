@@ -79,8 +79,8 @@ export default function AuthenticatorHomeScreen() {
   };
 
   const filterOptions: Array<{ id: FilterMode; label: string }> = [
-    { id: "all", label: `Todas (${accounts.length})` },
-    { id: "favorites", label: "Favoritas" },
+    { id: "all", label: `All (${accounts.length})` },
+    { id: "favorites", label: "Favorites" },
     { id: "totp", label: "TOTP" },
     { id: "hotp", label: "HOTP" },
   ];
@@ -110,7 +110,7 @@ export default function AuthenticatorHomeScreen() {
         <View style={styles.headerActions}>
           <Pressable
             onPress={handleTogglePrivacy}
-            accessibilityLabel="Alternar modo de privacidad"
+            accessibilityLabel="Toggle privacy mode"
             style={({ pressed }) => [
               styles.iconBtn,
               {
@@ -132,7 +132,7 @@ export default function AuthenticatorHomeScreen() {
           {settings.pinEnabled && (
             <Pressable
               onPress={lockVault}
-              accessibilityLabel="Bloquear bóveda"
+              accessibilityLabel="Lock vault"
               style={({ pressed }) => [
                 styles.iconBtn,
                 {
@@ -148,7 +148,7 @@ export default function AuthenticatorHomeScreen() {
 
           <Pressable
             onPress={() => router.push("/add")}
-            accessibilityLabel="Agregar cuenta 2FA"
+            accessibilityLabel="Add 2FA account"
             style={({ pressed }) => [
               styles.addBtn,
               { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 },
@@ -170,7 +170,7 @@ export default function AuthenticatorHomeScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Buscar emisor o cuenta..."
+            placeholder="Search issuer or account..."
             placeholderTextColor={colors.muted}
             style={[styles.searchInput, { color: colors.foreground }]}
             autoCapitalize="none"
@@ -224,8 +224,8 @@ export default function AuthenticatorHomeScreen() {
           >
             <IconSymbol name="info.circle.fill" size={16} color={colors.primary} />
             <Text style={[styles.demoBannerText, { color: colors.foreground }]}>
-              Incluye cuentas de ejemplo funcionales. Toca un código para copiarlo o
-              pruébalo en la pestaña Validador.
+              Includes live sample accounts. Tap any code to copy it or test it in the
+              Validator tab.
             </Text>
             <Pressable
               onPress={() => updateSettings({ demoBannerDismissed: true })}
@@ -248,7 +248,7 @@ export default function AuthenticatorHomeScreen() {
             nowMs={nowMs}
             privacyMode={settings.privacyMode}
             onPressDetail={handleOpenDetail}
-            onCopied={(label) => showToast(`Código copiado · ${label}`)}
+            onCopied={(label) => showToast(`Code copied · ${label}`)}
             onIncrementHotp={incrementHotpCounter}
           />
         )}
@@ -263,12 +263,12 @@ export default function AuthenticatorHomeScreen() {
               <IconSymbol name="qrcode.viewfinder" size={32} color={colors.primary} />
             </View>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
-              {query ? "Sin coincidencias" : "Tu bóveda está vacía"}
+              {query ? "No matches found" : "Your vault is empty"}
             </Text>
             <Text style={[styles.emptySubtitle, { color: colors.muted }]}>
               {query
-                ? "No encontramos cuentas que coincidan con tu búsqueda."
-                : "Escanea un código QR otpauth:// o ingresa una clave secreta Base32 para generar códigos 2FA."}
+                ? "No accounts match your search query."
+                : "Scan an otpauth:// QR code or enter a Base32 secret key to start generating 2FA codes."}
             </Text>
             {!query && (
               <Pressable
@@ -279,7 +279,7 @@ export default function AuthenticatorHomeScreen() {
                 ]}
               >
                 <IconSymbol name="plus" size={18} color="#FFFFFF" />
-                <Text style={styles.emptyBtnText}>Agregar primera cuenta</Text>
+                <Text style={styles.emptyBtnText}>Add first account</Text>
               </Pressable>
             )}
           </View>

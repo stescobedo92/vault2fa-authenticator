@@ -96,7 +96,7 @@ export default function AddAccountScreen() {
       setCounterStr(String(parsed.counter));
       setMode("manual");
     } catch (err) {
-      setScanError(err instanceof Error ? err.message : "Código QR otpauth inválido.");
+      setScanError(err instanceof Error ? err.message : "Invalid otpauth QR code.");
       setScannedOnce(false);
     }
   };
@@ -110,11 +110,11 @@ export default function AddAccountScreen() {
   const handleSaveManual = async () => {
     setFormError(null);
     if (!issuer.trim()) {
-      setFormError("Ingresa el nombre del servicio o emisor (ej. Microsoft, Mi App).");
+      setFormError("Enter the service or issuer name (e.g. Microsoft, My App).");
       return;
     }
     if (!secretValid) {
-      setFormError("Ingresa una clave secreta Base32 válida (solo letras A-Z y dígitos 2-7).");
+      setFormError("Enter a valid Base32 secret key (letters A–Z and digits 2–7 only).");
       return;
     }
     const period = Math.max(10, Math.min(300, parseInt(periodStr, 10) || 30));
@@ -124,7 +124,7 @@ export default function AddAccountScreen() {
     try {
       await addAccount({
         issuer: issuer.trim(),
-        accountName: accountName.trim() || "usuario",
+        accountName: accountName.trim() || "user",
         secret: normalizeBase32(secret),
         type,
         algorithm,
@@ -158,7 +158,7 @@ export default function AddAccountScreen() {
           <IconSymbol name="xmark" size={22} color={colors.foreground} />
         </Pressable>
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-          Agregar cuenta 2FA
+          Add 2FA Account
         </Text>
         <View style={{ width: 36 }} />
       </View>
@@ -193,7 +193,7 @@ export default function AddAccountScreen() {
                 { color: mode === "scan" ? "#FFFFFF" : colors.muted },
               ]}
             >
-              Escanear QR
+              Scan QR
             </Text>
           </Pressable>
 
@@ -215,7 +215,7 @@ export default function AddAccountScreen() {
                 { color: mode === "manual" ? "#FFFFFF" : colors.muted },
               ]}
             >
-              Clave manual
+              Manual Key
             </Text>
           </Pressable>
         </View>
@@ -242,12 +242,12 @@ export default function AddAccountScreen() {
                     <IconSymbol name="qrcode.viewfinder" size={34} color={colors.primary} />
                   </View>
                   <Text style={[styles.fallbackTitle, { color: colors.foreground }]}>
-                    Escáner QR nativo en dispositivo móvil
+                    Native QR Scanner on Mobile Devices
                   </Text>
                   <Text style={[styles.fallbackText, { color: colors.muted }]}>
-                    En iOS y Android (Expo Go o APK) la cámara escanea códigos QR{" "}
-                    otpauth:// automáticamente. En vista web puedes pegar el enlace
-                    otpauth:// directamente abajo o cambiar a Clave manual.
+                    On iOS and Android (Expo Go or native builds), the camera automatically
+                    scans otpauth:// QR codes. On Web Preview, paste an otpauth:// URI below
+                    or switch to Manual Key.
                   </Text>
                 </View>
               ) : !permission?.granted ? (
@@ -261,11 +261,11 @@ export default function AddAccountScreen() {
                     <IconSymbol name="qrcode.viewfinder" size={34} color={colors.primary} />
                   </View>
                   <Text style={[styles.fallbackTitle, { color: colors.foreground }]}>
-                    Permiso de cámara requerido
+                    Camera Permission Required
                   </Text>
                   <Text style={[styles.fallbackText, { color: colors.muted }]}>
-                    Vault2FA necesita acceso a tu cámara para leer el código QR estándar
-                    otpauth:// de tus aplicaciones.
+                    Vault2FA needs access to your camera to scan standard otpauth:// QR codes
+                    from your applications.
                   </Text>
                   <Pressable
                     onPress={requestPermission}
@@ -274,7 +274,7 @@ export default function AddAccountScreen() {
                       { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 },
                     ]}
                   >
-                    <Text style={styles.primaryBtnText}>Permitir cámara</Text>
+                    <Text style={styles.primaryBtnText}>Allow Camera</Text>
                   </Pressable>
                 </View>
               ) : (
@@ -288,7 +288,7 @@ export default function AddAccountScreen() {
                   <View style={styles.reticleOverlay}>
                     <View style={[styles.reticleBox, { borderColor: colors.primary }]} />
                     <Text style={styles.reticleHint}>
-                      Apunta al código QR 2FA (otpauth://)
+                      Point at a 2FA QR code (otpauth://)
                     </Text>
                   </View>
                 </View>
@@ -315,15 +315,15 @@ export default function AddAccountScreen() {
                 ]}
               >
                 <Text style={[styles.cardTitle, { color: colors.foreground }]}>
-                  Importar desde enlace otpauth://
+                  Import from otpauth:// URI
                 </Text>
                 <Text style={[styles.cardSub, { color: colors.muted }]}>
-                  Pega una URI generada por tu servidor o por el Validador 2FA.
+                  Paste a provisioning URI generated by your backend or the 2FA Validator.
                 </Text>
                 <TextInput
                   value={uriInput}
                   onChangeText={setUriInput}
-                  placeholder="otpauth://totp/MiApp:usuario@mail.com?secret=JBSWY3DPEHPK3PXP..."
+                  placeholder="otpauth://totp/MyApp:user@example.com?secret=JBSWY3DPEHPK3PXP..."
                   placeholderTextColor={colors.muted}
                   multiline
                   autoCapitalize="none"
@@ -351,7 +351,7 @@ export default function AddAccountScreen() {
                     ]}
                   >
                     <Text style={[styles.secondaryBtnText, { color: colors.foreground }]}>
-                      Revisar campos
+                      Review Fields
                     </Text>
                   </Pressable>
                   <Pressable
@@ -365,7 +365,7 @@ export default function AddAccountScreen() {
                       },
                     ]}
                   >
-                    <Text style={styles.primaryBtnText}>Agregar cuenta</Text>
+                    <Text style={styles.primaryBtnText}>Add Account</Text>
                   </Pressable>
                 </View>
               </View>
@@ -385,7 +385,7 @@ export default function AddAccountScreen() {
                 ]}
               >
                 <Text style={[styles.previewLabel, { color: colors.muted }]}>
-                  VISTA PREVIA DEL CÓDIGO EN VIVO
+                  LIVE CODE PREVIEW
                 </Text>
                 <Text
                   style={[
@@ -396,8 +396,8 @@ export default function AddAccountScreen() {
                   {livePreviewCode ?? (digits === 8 ? "---- ----" : "--- ---")}
                 </Text>
                 <Text style={[styles.previewMeta, { color: colors.muted }]}>
-                  {type.toUpperCase()} · {algorithm} · {digits} dígitos
-                  {type === "totp" ? ` · cada ${periodStr || 30}s` : ` · contador #${counterStr || 0}`}
+                  {type.toUpperCase()} · {algorithm} · {digits} digits
+                  {type === "totp" ? ` · every ${periodStr || 30}s` : ` · counter #${counterStr || 0}`}
                 </Text>
               </View>
 
@@ -408,12 +408,12 @@ export default function AddAccountScreen() {
                 ]}
               >
                 <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                  Servicio / Emisor *
+                  Service / Issuer *
                 </Text>
                 <TextInput
                   value={issuer}
                   onChangeText={setIssuer}
-                  placeholder="Ej. Microsoft, GitHub, Mi App"
+                  placeholder="e.g. Microsoft, GitHub, My App"
                   placeholderTextColor={colors.muted}
                   style={[
                     styles.input,
@@ -426,12 +426,12 @@ export default function AddAccountScreen() {
                 />
 
                 <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                  Cuenta o correo
+                  Account or Email
                 </Text>
                 <TextInput
                   value={accountName}
                   onChangeText={setAccountName}
-                  placeholder="Ej. sergio@empresa.com"
+                  placeholder="e.g. alex@company.com"
                   placeholderTextColor={colors.muted}
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -447,14 +447,14 @@ export default function AddAccountScreen() {
 
                 <View style={styles.secretHeaderRow}>
                   <Text style={[styles.fieldLabel, { color: colors.foreground, marginBottom: 0 }]}>
-                    Clave secreta (Base32) *
+                    Secret Key (Base32) *
                   </Text>
                   <Pressable
                     onPress={() => setSecret(generateRandomSecret(20))}
                     style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
                   >
                     <Text style={[styles.genLink, { color: colors.primary }]}>
-                      Generar aleatoria
+                      Generate Random
                     </Text>
                   </Pressable>
                 </View>
@@ -479,7 +479,7 @@ export default function AddAccountScreen() {
 
                 {/* Accent color picker */}
                 <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                  Color de insignia
+                  Badge Color
                 </Text>
                 <View style={styles.swatchRow}>
                   {ACCENT_SWATCHES.map((swatch) => {
@@ -509,15 +509,15 @@ export default function AddAccountScreen() {
                 >
                   <Text style={[styles.advancedToggleText, { color: colors.primary }]}>
                     {showAdvanced
-                      ? "Ocultar parámetros RFC avanzados"
-                      : "Parámetros avanzados (TOTP/HOTP, SHA-256/512, 8 dígitos)"}
+                      ? "Hide advanced RFC parameters"
+                      : "Advanced parameters (TOTP/HOTP, SHA-256/512, 8 digits)"}
                   </Text>
                 </Pressable>
 
                 {showAdvanced && (
                   <View style={styles.advancedBox}>
                     <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                      Tipo de generador
+                      Generator Type
                     </Text>
                     <View style={styles.chipRow}>
                       {(["totp", "hotp"] as OtpType[]).map((t) => (
@@ -538,14 +538,14 @@ export default function AddAccountScreen() {
                               { color: type === t ? "#FFFFFF" : colors.foreground },
                             ]}
                           >
-                            {t === "totp" ? "TOTP (Tiempo)" : "HOTP (Contador)"}
+                            {t === "totp" ? "TOTP (Time)" : "HOTP (Counter)"}
                           </Text>
                         </Pressable>
                       ))}
                     </View>
 
                     <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                      Algoritmo HMAC
+                      HMAC Algorithm
                     </Text>
                     <View style={styles.chipRow}>
                       {(["SHA1", "SHA256", "SHA512"] as OtpAlgorithm[]).map((alg) => (
@@ -575,7 +575,7 @@ export default function AddAccountScreen() {
                     </View>
 
                     <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                      Longitud del código
+                      Code Length
                     </Text>
                     <View style={styles.chipRow}>
                       {([6, 8] as OtpDigits[]).map((d) => (
@@ -597,7 +597,7 @@ export default function AddAccountScreen() {
                               { color: digits === d ? "#FFFFFF" : colors.foreground },
                             ]}
                           >
-                            {d} dígitos
+                            {d} digits
                           </Text>
                         </Pressable>
                       ))}
@@ -606,7 +606,7 @@ export default function AddAccountScreen() {
                     {type === "totp" ? (
                       <>
                         <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                          Período (segundos)
+                          Period (seconds)
                         </Text>
                         <TextInput
                           value={periodStr}
@@ -627,7 +627,7 @@ export default function AddAccountScreen() {
                     ) : (
                       <>
                         <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                          Contador inicial HOTP
+                          Initial HOTP Counter
                         </Text>
                         <TextInput
                           value={counterStr}
@@ -668,7 +668,7 @@ export default function AddAccountScreen() {
                 >
                   <IconSymbol name="checkmark" size={18} color="#FFFFFF" />
                   <Text style={styles.primaryBtnText}>
-                    {saving ? "Guardando..." : "Guardar en la bóveda"}
+                    {saving ? "Saving..." : "Save to Vault"}
                   </Text>
                 </Pressable>
               </View>

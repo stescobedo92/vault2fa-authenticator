@@ -79,7 +79,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   const [isLocked, setIsLocked] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [biometricAvailable, setBiometricAvailable] = useState(false);
-  const [biometricLabel, setBiometricLabel] = useState("Biometría");
+  const [biometricLabel, setBiometricLabel] = useState("Biometrics");
 
   const appStateRef = useRef<AppStateStatus>((AppState.currentState as AppStateStatus) || "active");
   const settingsRef = useRef<VaultSettings>(settings);
@@ -110,11 +110,11 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
           if (mounted) {
             setBiometricAvailable(hasHardware && enrolled);
             if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
-              setBiometricLabel(Platform.OS === "ios" ? "Face ID" : "Reconocimiento facial");
+              setBiometricLabel(Platform.OS === "ios" ? "Face ID" : "Face Unlock");
             } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
-              setBiometricLabel(Platform.OS === "ios" ? "Touch ID" : "Huella digital");
+              setBiometricLabel(Platform.OS === "ios" ? "Touch ID" : "Fingerprint");
             } else {
-              setBiometricLabel("Biometría");
+              setBiometricLabel("Biometrics");
             }
           }
         } catch {
@@ -169,8 +169,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     async (input: AddAccountInput): Promise<VaultAccount> => {
       const newAccount: VaultAccount = {
         id: makeId(),
-        issuer: input.issuer.trim() || "Servicio 2FA",
-        accountName: input.accountName.trim() || "Cuenta",
+        issuer: input.issuer.trim() || "2FA Service",
+        accountName: input.accountName.trim() || "Account",
         secret: normalizeBase32(input.secret),
         type: input.type,
         algorithm: input.algorithm,
@@ -307,9 +307,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     if (Platform.OS === "web" || !biometricAvailable) return false;
     try {
       const res = await LocalAuthentication.authenticateAsync({
-        promptMessage: "Desbloquear Vault2FA Authenticator",
-        cancelLabel: "Usar PIN",
-        fallbackLabel: "Usar PIN",
+        promptMessage: "Unlock Vault2FA Authenticator",
+        cancelLabel: "Use PIN",
+        fallbackLabel: "Use PIN",
       });
       if (res.success) {
         setIsLocked(false);
