@@ -62,7 +62,7 @@ const publicRuntime = {
 const config: ExpoConfig = {
   name: env.appName,
   slug: env.appSlug,
-  version: "1.0.0",
+  version: process.env.APP_VERSION || "1.0.0",
   extra: publicRuntime,
   orientation: "portrait",
   icon: "./assets/images/icon.png",
@@ -71,6 +71,7 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: env.iosBundleId,
+    buildNumber: process.env.APP_BUILD_NUMBER || "1",
     "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Allow Vault2FA to scan otpauth:// QR codes to add your 2FA accounts.",
@@ -78,6 +79,7 @@ const config: ExpoConfig = {
       }
   },
   android: {
+    versionCode: Number(process.env.APP_BUILD_NUMBER || "1") || 1,
     adaptiveIcon: {
       backgroundColor: "#0078D4",
       foregroundImage: "./assets/images/android-icon-foreground.png",
@@ -159,6 +161,7 @@ const config: ExpoConfig = {
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
+    ...(process.env.WEB_BASE_URL ? { baseUrl: process.env.WEB_BASE_URL } : {}),
   },
 };
 

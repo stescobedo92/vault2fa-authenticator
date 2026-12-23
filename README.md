@@ -153,3 +153,38 @@ pnpm test
 # Start API server (port 3000) and Expo Metro (port 8081)
 pnpm dev
 ```
+
+---
+
+## Releases, Downloads & CI/CD Pipelines
+
+This repository includes automated GitHub Actions pipelines for continuous integration and multi-platform releases across **Android**, **iOS**, and **Web**:
+
+- **CI Pipeline (`.github/workflows/ci.yml`)**: Runs on every push and pull request to `main` — verifies TypeScript (`pnpm check`), runs the RFC 4226/6238 & tRPC test suite (`pnpm test`), compiles the backend (`pnpm build`), and smoke-tests the static Web export (`pnpm build:web`).
+- **Multi-Platform Release Pipeline (`.github/workflows/release.yml`)**: Runs automatically whenever you push a semantic version tag (`v*.*.*`, e.g. `v1.0.0`) or trigger it manually from **Actions -> Multi-Platform Release -> Run workflow**. It builds and attaches all platform packages to a GitHub Release along with `SHA256SUMS.txt`:
+  - **Android**: `vault2fa-v<version>-android.apk` (direct install) and `vault2fa-v<version>-android.aab` (Google Play)
+  - **iOS**: `vault2fa-v<version>-ios.ipa` (signed when Apple Developer secrets are configured) or `vault2fa-v<version>-ios-unsigned.ipa` (sideload-ready for AltStore, SideStore, Sideloadly, or TrollStore)
+  - **Web**: `vault2fa-v<version>-web.zip` (self-hostable static bundle) plus automatic deployment to **GitHub Pages**
+
+### Publishing a New Release
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+### Optional Production Signing Secrets
+
+Without any secrets configured, the release pipeline still builds a standalone installable Android APK, a sideload-ready iOS IPA, and the Web bundle. To sign production store builds, add these repository secrets under **Settings -> Secrets and variables -> Actions**:
+
+| Platform | Secret Name | Purpose |
+| --- | --- | --- |
+| **Android** | `ANDROID_KEYSTORE_BASE64` | Base64-encoded `.jks` / `.keystore` upload key |
+| **Android** | `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| **Android** | `ANDROID_KEY_ALIAS` | Key alias inside the keystore |
+| **Android** | `ANDROID_KEY_PASSWORD` | Key password |
+| **iOS** | `IOS_CERTIFICATE_BASE64` | Base64-encoded Apple Distribution / Ad-Hoc `.p12` certificate |
+| **iOS** | `IOS_CERTIFICATE_PASSWORD` | Password for the `.p12` certificate |
+| **iOS** | `IOS_PROVISIONING_PROFILE_BASE64` | Base64-encoded `.mobileprovision` profile |
+| **iOS** | `IOS_TEAM_ID` | 10-character Apple Developer Team ID |
+| **iOS** | `IOS_EXPORT_METHOD` | Optional: `ad-hoc` (default), `app-store`, or `development` |
